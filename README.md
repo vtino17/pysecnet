@@ -1,5 +1,17 @@
 # pysecnet
 
+[![PyPI](https://img.shields.io/pypi/v/pysecnet?style=flat-square&logo=pypi)](https://pypi.org/project/pysecnet/)
+[![Python](https://img.shields.io/pypi/pyversions/pysecnet?style=flat-square)](https://pypi.org/project/pysecnet/)
+[![License](https://img.shields.io/pypi/l/pysecnet?style=flat-square)](LICENSE)
+[![Downloads](https://img.shields.io/pypi/dm/pysecnet?style=flat-square)](https://pypi.org/project/pysecnet/)
+[![CI](https://img.shields.io/github/actions/workflow/status/vtino17/pysecnet/ci.yml?style=flat-square&label=CI)](https://github.com/vtino17/pysecnet/actions)
+
+## Install
+
+```bash
+pip install pysecnet
+```
+
 Lightweight Python networking toolkit. Zero dependencies. Standard library only.
 
 ## Installation
