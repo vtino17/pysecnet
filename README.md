@@ -1,1 +1,7 @@
-# PySecNet\n\nNetwork security library for Python
+# PySecNet
+
+## Installation
+pip install pysecnet
+
+## Usage
+See docs.
