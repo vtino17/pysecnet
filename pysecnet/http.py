@@ -1,6 +1,7 @@
 import socket
 import ssl
 import re
+from urllib.parse import urlsplit
 
 
 def get_headers(url, timeout=5):
@@ -29,7 +30,7 @@ def get_headers(url, timeout=5):
         path = parsed["path"] if parsed["path"] else "/"
         request = (
             f"GET {path} HTTP/1.1\r\n"
-            f"Host: {parsed['host']}\r\n"
+            f"Host: {parsed['authority']}\r\n"
             f"Connection: close\r\n"
             f"User-Agent: pysecnet/1.0\r\n"
             f"\r\n"
@@ -128,31 +129,27 @@ def ssl_info(hostname, port=443, timeout=5):
 
 def _parse_url(url):
     """Parse a URL into components."""
-    if not url.startswith(("http://", "https://")):
+    if not isinstance(url, str) or any(ord(char) < 32 or ord(char) == 127 for char in url):
+        return {"error": "URL contains control characters"}
+    try:
+        parsed = urlsplit(url)
+    except ValueError as exc:
+        return {"error": f"Invalid URL: {exc}"}
+    scheme = parsed.scheme.lower()
+    if scheme not in ("http", "https"):
         return {"error": "URL must start with http:// or https://"}
-
-    if url.startswith("https://"):
-        scheme = "https"
-        default_port = 443
-    else:
-        scheme = "http"
-        default_port = 80
-
-    rest = url.split("://", 1)[1]
-
-    path = ""
-    if "/" in rest:
-        host_part, path = rest.split("/", 1)
-        path = "/" + path
-    else:
-        host_part = rest
-
-    port = default_port
-    if ":" in host_part:
-        host, port_str = host_part.split(":", 1)
-        port = int(port_str)
-    else:
-        host = host_part
-
-    return {"scheme": scheme, "host": host, "port": port, "path": path}
-
+    if parsed.username is not None or parsed.password is not None:
+        return {"error": "Credentials in URLs are not supported"}
+    host = parsed.hostname
+    if not host:
+        return {"error": "URL must include a hostname"}
+    try:
+        port = parsed.port or (443 if scheme == "https" else 80)
+    except ValueError as exc:
+        return {"error": f"Invalid URL port: {exc}"}
+    path = parsed.path or "/"
+    if parsed.query:
+        path += "?" + parsed.query
+    authority = parsed.netloc
+    return {"scheme": scheme, "host": host, "port": port,
+            "path": path, "authority": authority}
