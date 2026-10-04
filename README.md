@@ -1,7 +1,17 @@
 # PySecNet
 
+Threat intelligence toolkit for Python.
+
 ## Installation
+
+```bash
 pip install pysecnet
+```
 
 ## Usage
-See docs.
+
+```python
+import pysecnet
+```
+
+See docs for API details.
